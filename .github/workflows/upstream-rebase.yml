@@ -123,22 +123,22 @@ jobs:
           echo "rebased head: $(git rev-parse HEAD)"
           git log --oneline -n 5
 
+      # Cloned outside the firmware tree: QMK resolves module names relative to
+      # qmk_home first, so a nested userspace turns getreuer/socd_cleaner into
+      # qmk_userspace/modules/getreuer/socd_cleaner and the lookup fails.
       - name: Checkout userspace keymaps (build gate)
         if: steps.rebase.outputs.changed == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: anokfireball/qmk_userspace
-          ref: main
-          submodules: recursive
-          path: qmk_userspace
-          persist-credentials: false
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch main --recurse-submodules --shallow-submodules \
+            https://github.com/anokfireball/qmk_userspace.git "$RUNNER_TEMP/qmk_userspace"
 
       - name: Build both keymaps on rebased fork
         if: steps.rebase.outputs.changed == 'true'
         run: |
           set -euo pipefail
           pip install -r requirements.txt
-          qmk config user.qmk_home="$GITHUB_WORKSPACE" user.overlay_dir="$GITHUB_WORKSPACE/qmk_userspace"
+          qmk config user.qmk_home="$GITHUB_WORKSPACE" user.overlay_dir="$RUNNER_TEMP/qmk_userspace"
           qmk userspace-doctor
           qmk userspace-compile -p
 
