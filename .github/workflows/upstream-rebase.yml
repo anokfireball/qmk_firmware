@@ -146,7 +146,7 @@ jobs:
         if: steps.rebase.outputs.changed == 'true' && github.event_name != 'pull_request'
         env:
           FORK_TIP: ${{ steps.fork.outputs.tip }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.FORK_PUSH_TOKEN }}
           GIT_TERMINAL_PROMPT: "0"
         run: |
           set -euo pipefail
