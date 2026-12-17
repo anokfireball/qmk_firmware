@@ -129,6 +129,7 @@ jobs:
         with:
           repository: anokfireball/qmk_userspace
           ref: main
+          submodules: recursive
           path: qmk_userspace
           persist-credentials: false
 
